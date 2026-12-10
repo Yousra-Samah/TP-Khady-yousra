@@ -29,6 +29,14 @@ La commande est écrite sur le shell et lue par par le processeur parent.
    
 |-> Si la commande n'existe pas ,un message d'erreur est généré et le processus père re-apparait. 
 
+3.Gestion de sortie .
+Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est saisie nous sortons du shell. Par défaut, Ctrl+D aussi génère une fin de lecture entrainant la sortie du shell. Leur fonction est donc equivalente.
+<img width="392" height="112" alt="image" src="https://github.com/user-attachments/assets/e6715577-9736-4c63-91e7-ba7161d385c3" /> <img width="352" height="93" alt="image" src="https://github.com/user-attachments/assets/08dcdf1d-e4f2-4eb7-9c26-908e43416c69" />
+
+
+
+
+
 
 
 
