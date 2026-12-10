@@ -29,3 +29,39 @@ La commande est écrite sur le shell et lue par par le processeur parent.
    
 |-> Si la commande n'existe pas ,un message d'erreur est généré et le processus père re-apparait. 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Annexe – Principales fonctions utilisées
+
+| Fonction | Rôle |
+|---|---|
+| `write()` | Afficher un message dans le terminal. |
+| `read()` | Lire la commande saisie par l'utilisateur. |
+| `fork()` | Créer un processus fils. |
+| `execlp()` | Exécuter une commande. |
+| `wait()` | Attendre la fin du processus fils. |
+| `exit()` | Terminer un processus. |
+| `WIFEXITED()` | Vérifier si le processus s'est terminé normalement. |
+| `WEXITSTATUS()` | Récupérer le code de retour. |
+| `WIFSIGNALED()` | Vérifier si le processus a été arrêté par un signal. |
+| `WTERMSIG()` | Récupérer le numéro du signal. |
+| `clock_gettime()` | Mesurer le temps d'exécution. |
+| `execvp()` | Exécuter une commande avec ses arguments. |
+| `dup2()` | Rediriger les entrées et les sorties. |
+| `pipe()` | Permettre la communication entre deux processus. |
