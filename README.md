@@ -20,7 +20,9 @@ Le principe de fonctionnement du * REPL *:
 La commande est écrite sur le shell et lue par par le processeur parent.
 
 |-> Si la commande entré est valide : un processus fils est crée pour l'exécuter à travers un *fork().*
-   | 
+
+   |
+   
    |-----> Le processus père attend la fin de l'exécution fils pour pouvoir permettre à nouveau la saisie de commande
    
 |-> Si la commande n'existe pas ,un message d'erreur est généré et le processus père re-apparait. 
