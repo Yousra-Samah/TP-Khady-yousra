@@ -18,55 +18,46 @@ int main()
         // Display prompt
         write(1, "enseash % ", 10);
 
-        // a) Read the command
+        // a) read the command
         n = read(0, commande, 99);
 
-        // Gestion de Ctrl+D ou de la commande exit
-        if (n == 0)
-        {
-            write(1, "Bye Bye...\n", 11);
+        if (n <= 0)
             break;
-        }
-
-        if (n < 0)
-        {
-            write(2, "Erreur de lecture.\n", 20);
-            break;
-        }
 
         commande[n] = '\0';
 
-        // Remove the line break
+        // remove the line break
         if (commande[n - 1] == '\n')
             commande[n - 1] = '\0';
 
-        if (strcmp(commande, "exit") == 0)
+        //Gestion de sortie _n=0 =>ctrl+D soit à la fin du fichier/
+        if (n == 0 || (n > 0 && strcmp(commande, "exit") == 0))
         {
             write(1, "Bye Bye...\n", 11);
             break;
-        }
+        }  
 
         // Ignore an empty command
         if (strlen(commande) == 0)
             continue;
 
-        // b) Child process creation
+        // b) Child proces creation
         pid = fork();
 
         if (pid == 0)
         {
-            // Execute the command without arguments
+            // Exécution de la commande sans argument
             char *args[] = {commande, NULL};
 
             execvp(commande, args);
 
-            // If execvp fails
+            // if execvp fails
             write(2, "Erreur : commande introuvable.\n", 32);
             _exit(1);
         }
         else if (pid > 0)
         {
-            // Parent waits for child
+            // Le père attend la fin du fils
             waitpid(pid, NULL, 0);
         }
         else
@@ -74,7 +65,8 @@ int main()
             write(2, "Erreur fork.\n", 13);
         }
 
-        // c) Return to the beginning of the loop
+        // c) Return to thebeginning of the loop
+       
     }
 
     return 0;
