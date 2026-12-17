@@ -36,8 +36,12 @@ Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est sai
 
 4.Affichage du code de retour
 <img width="957" height="277" alt="image" src="https://github.com/user-attachments/assets/d271a294-baf6-4927-a7fc-d25bc1bf4340" />
+L'affichage du prompt évolue pour indiquer l'état de la dernière commande exécutée : [exit:X] lorsque le processus fils se termine normalement (récupéré via WIFEXITED et WEXITSTATUS), ou [sign:Y] lorsqu'il est interrompu par un signal (récupéré via WIFSIGNALED et WTERMSIG).
+
 5. Mesure du temps d'execution
 <img width="942" height="282" alt="image" src="https://github.com/user-attachments/assets/ad55452d-ad09-4096-ae16-f0e729ca6134" />
+
+La mesure du temps d'exécution est réalisée autour du lancement et de l'attente de la commande à l'aide de clock_gettime(CLOCK_MONOTONIC, ...), puis affichée en millisecondes dans le prompt (par exemple [exit:0|...ms]).
 6.Execution commandes avec arguments
 <img width="628" height="102" alt="image" src="https://github.com/user-attachments/assets/eaa4b75b-8a15-41ca-bf5e-35d4fec26171" />
 
