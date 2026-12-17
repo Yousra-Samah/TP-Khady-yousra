@@ -45,6 +45,8 @@ L'affichage du prompt évolue pour indiquer l'état de la dernière commande ex�
 La mesure du temps d'exécution est réalisée autour du lancement et de l'attente de la commande à l'aide de clock_gettime(CLOCK_MONOTONIC, ...), puis affichée en millisecondes dans le prompt (par exemple [exit:0|...ms])
 
 6.Execution commandes avec arguments
+
+
 <img width="628" height="102" alt="image" src="https://github.com/user-attachments/assets/eaa4b75b-8a15-41ca-bf5e-35d4fec26171" />
 La commande `hostname -i` affiche l'adresse IP de la machine et la commande `fortune -s` affiche une citation courte.
 
