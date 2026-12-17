@@ -52,8 +52,23 @@ La mesure du temps d'exécution est réalisée autour du lancement et de l'atten
 <img width="628" height="102" alt="image" src="https://github.com/user-attachments/assets/eaa4b75b-8a15-41ca-bf5e-35d4fec26171" />
 
 le principe est de séparer la ligne saisie en plusieurs éléments (argv) afin de pouvoir passer une commande et ses options/arguments à execvp
+
 7.Gestion des redirection stdin stdout avec '<'et '>'
+
 <img width="893" height="307" alt="image" src="https://github.com/user-attachments/assets/439be900-3f70-4caf-b856-7967c81dab2d" />
+
+
+
+
+8. Gestion de la redirection de type pipe avec ‘|’
+
+
+
+
+
+
+
+
 
 
 Pour la question 8, avec cmd1 | cmd2, la sortie de la première commande doit devenir l'entrée de la seconde.
