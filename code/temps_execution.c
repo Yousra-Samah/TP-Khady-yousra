@@ -81,39 +81,17 @@ int main()
         // b) Child process creation
         pid = fork();
         
-   
         if (pid == 0)
         {
-            // Array to store the command and its arguments
-            char *args[20];
-            int i = 0;
+            // Execute the command without arguments
+            char *args[] = {command, NULL};
 
-            // Split the input command using spaces as delimiters
-            char *token = strtok(command, " ");
+            execvp(command, args);
 
-            // Store each token in the arguments array
-            while (token != NULL && i < 19)
-            {
-                args[i] = token;
-                i++;
-
-                // Get the next argument
-                token = strtok(NULL, " ");
-            }
-
-            // Mark the end of the arguments array
-            args[i] = NULL;
-
-            // Execute the command with its arguments
-            execvp(args[0], args);
-
-            // Display an error message if execvp fails
+            // If execvp fails
             write(2, "Error : command not found.\n", 28);
-
-            // Terminate the child process with an error status
             _exit(EXIT_FAILURE);
         }
-
 
         else if (pid > 0)
         {
