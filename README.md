@@ -56,8 +56,11 @@ le principe est de séparer la ligne saisie en plusieurs éléments (argv) afin 
 <img width="893" height="307" alt="image" src="https://github.com/user-attachments/assets/439be900-3f70-4caf-b856-7967c81dab2d" />
 
 
-
-
+Pour la question 8, avec cmd1 | cmd2, la sortie de la première commande doit devenir l'entrée de la seconde.
+    Je crée d'abord un tube avec pipe(pipefd) : pipefd[0] sert à lire et pipefd[1] sert à écrire.
+    Je crée un premier fils pour cmd1 : il ferme pipefd[0], redirige STDOUT_FILENO vers pipefd[1] avec dup2, ferme pipefd[1] et appelle execvp.
+    Je crée un second fils pour cmd2 : il ferme pipefd[1], redirige STDIN_FILENO vers pipefd[0] avec dup2, ferme pipefd[0] et appelle execvp.
+    Très important : dans le processus parent, je ferme aussi pipefd[0] et pipefd[1] ; sinon le processus qui lit sur le pipe ne reçoit jamais la fin de fichier (EOF) et reste bloqué. Enfin j'attends les fils avec waitpid pour calculer le temps et afficher le statut. 
 
 
 
