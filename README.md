@@ -15,6 +15,7 @@ L’affichage du message d’accueil se fait à l’aide de deux appels à la fo
 
 <img width="613" height="130" alt="image" src="https://github.com/user-attachments/assets/a1a6a966-d062-4cc1-a6a7-c67ad38f1bfc" />
 
+
 La commande *fortune* génère des citations aléatoires de tailles variables et la commande *date* permet d'afficher la date et l'heure.
 
 Le principe de fonctionnement du * REPL *:
