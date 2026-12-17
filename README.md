@@ -86,18 +86,6 @@ Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est sai
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -108,115 +96,69 @@ Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est sai
 
 #define MAX_CMD_LEN 256
 #define MAX_PROMPT_LEN 128
+#define MAX_ARGS 64
 #define MS_PER_SEC 1000L
 #define NS_PER_MS 1000000L
 #define EXIT_CMD "exit"
 #define EXIT_CMD_LEN 4
+#define DELIMS " \t"
 
-typedef enum {
-    STATUS_NONE,
-    STATUS_EXITED,
-    STATUS_SIGNALED
-} cmd_status_kind_t;
-
-typedef struct {
-    cmd_status_kind_t kind;
-    int code;
-    long elapsed_ms;
-} last_cmd_info_t;
-
-static long compute_elapsed_ms(const struct timespec *start, const struct timespec *end)
+static int parse_args(char *line, char *argv[], size_t max_args)
 {
-    long sec_diff = (long)(end->tv_sec - start->tv_sec);
-    long nsec_diff = end->tv_nsec - start->tv_nsec;
-    return (sec_diff * MS_PER_SEC) + (nsec_diff / NS_PER_MS);
+    size_t argc = 0;
+    char *saveptr = NULL;
+    char *token = strtok_r(line, DELIMS, &saveptr);
+
+    while (token != NULL && argc < max_args - 1) {
+        argv[argc++] = token;
+        token = strtok_r(NULL, DELIMS, &saveptr);
+    }
+    argv[argc] = NULL;
+    return (int)argc;
 }
 
-static void format_prompt(char *prompt, size_t size, const last_cmd_info_t *info)
+static long elapsed_ms(const struct timespec *start, const struct timespec *end)
 {
-    if (info->kind == STATUS_EXITED) {
-        snprintf(prompt, size, "enseash [exit:%d|%ldms] %% ", info->code, info->elapsed_ms);
-    } else if (info->kind == STATUS_SIGNALED) {
-        snprintf(prompt, size, "enseash [sign:%d|%ldms] %% ", info->code, info->elapsed_ms);
-    } else {
-        snprintf(prompt, size, "enseash %% ");
-    }
-}
-
-static void write_str(const char *str)
-{
-    size_t len = strnlen(str, MAX_CMD_LEN);
-    write(STDOUT_FILENO, str, len);
-}
-
-static void execute_simple_command(const char *cmd, last_cmd_info_t *info)
-{
-    struct timespec start_time;
-    struct timespec end_time;
-    int status = 0;
-
-    clock_gettime(CLOCK_MONOTONIC, &start_time);
-
-    pid_t pid = fork();
-    if (pid < 0) {
-        write_str("fork error\n");
-        return;
-    }
-
-    if (pid == 0) {
-        /* Child process: execute simple command without arguments */
-        char *const argv[] = { (char *)cmd, NULL };
-        execvp(cmd, argv);
-        _exit(EXIT_FAILURE);
-    }
-
-    /* Parent process: wait for child completion */
-    if (wait(&status) < 0) {
-        write_str("wait error\n");
-        return;
-    }
-
-    clock_gettime(CLOCK_MONOTONIC, &end_time);
-    info->elapsed_ms = compute_elapsed_ms(&start_time, &end_time);
-
-    if (WIFEXITED(status)) {
-        info->kind = STATUS_EXITED;
-        info->code = WEXITSTATUS(status);
-    } else if (WIFSIGNALED(status)) {
-        info->kind = STATUS_SIGNALED;
-        info->code = WTERMSIG(status);
-    }
+    return ((long)(end->tv_sec - start->tv_sec) * MS_PER_SEC) +
+           ((end->tv_nsec - start->tv_nsec) / NS_PER_MS);
 }
 
 int main(void)
 {
     char buffer[MAX_CMD_LEN];
     char prompt[MAX_PROMPT_LEN];
-    last_cmd_info_t last_info = { .kind = STATUS_NONE, .code = 0, .elapsed_ms = 0 };
+    char *argv[MAX_ARGS];
+    struct timespec t_start, t_end;
+    int status = 0;
+    int has_status = 0;
+    int is_signal = 0;
+    int code = 0;
+    long ms = 0;
 
     const char *welcome = "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n";
     write(STDOUT_FILENO, welcome, strnlen(welcome, MAX_CMD_LEN));
 
     while (1) {
-        format_prompt(prompt, sizeof(prompt), &last_info);
+        if (!has_status) {
+            snprintf(prompt, sizeof(prompt), "enseash %% ");
+        } else if (is_signal) {
+            snprintf(prompt, sizeof(prompt), "enseash [sign:%d|%ldms] %% ", code, ms);
+        } else {
+            snprintf(prompt, sizeof(prompt), "enseash [exit:%d|%ldms] %% ", code, ms);
+        }
         write(STDOUT_FILENO, prompt, strnlen(prompt, sizeof(prompt)));
 
         ssize_t n = read(STDIN_FILENO, buffer, MAX_CMD_LEN - 1);
         if (n <= 0) {
-            /* Ctrl+D or read error */
             const char *bye = "Bye bye...\n";
             write(STDOUT_FILENO, bye, strnlen(bye, MAX_CMD_LEN));
             break;
         }
 
         buffer[n] = '\0';
-        char *newline = strchr(buffer, '\n');
-        if (newline != NULL) {
-            *newline = '\0';
-        }
-
-        if (strnlen(buffer, MAX_CMD_LEN) == 0) {
-            continue;
+        char *nl = strchr(buffer, '\n');
+        if (nl != NULL) {
+            *nl = '\0';
         }
 
         if (strncmp(buffer, EXIT_CMD, EXIT_CMD_LEN) == 0 && buffer[EXIT_CMD_LEN] == '\0') {
@@ -225,9 +167,40 @@ int main(void)
             break;
         }
 
-        execute_simple_command(buffer, &last_info);
+        int argc = parse_args(buffer, argv, MAX_ARGS);
+        if (argc == 0) {
+            continue;
+        }
+
+        clock_gettime(CLOCK_MONOTONIC, &t_start);
+        pid_t pid = fork();
+        if (pid == 0) {
+            /* Child runs the command with its arguments */
+            execvp(argv[0], argv);
+            _exit(EXIT_FAILURE);
+        }
+
+        wait(&status);
+        clock_gettime(CLOCK_MONOTONIC, &t_end);
+        ms = elapsed_ms(&t_start, &t_end);
+        has_status = 1;
+
+        if (WIFEXITED(status)) {
+            is_signal = 0;
+            code = WEXITSTATUS(status);
+        } else if (WIFSIGNALED(status)) {
+            is_signal = 1;
+            code = WTERMSIG(status);
+        }
     }
 
     return EXIT_SUCCESS;
 }
+
+
+
+
+
+
+
 
