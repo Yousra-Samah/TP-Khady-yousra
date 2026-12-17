@@ -39,6 +39,10 @@ Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est sai
 L'affichage du prompt évolue pour indiquer l'état de la dernière commande exécutée : [exit:X] lorsque le processus fils se termine normalement (récupéré via WIFEXITED et WEXITSTATUS), ou [sign:Y] lorsqu'il est interrompu par un signal (récupéré via WIFSIGNALED et WTERMSIG).
 
 5. Mesure du temps d'execution
+
+   une fonction qui calcule la différence entre deux structures timespec (t_start et t_end) en secondes et nanosecondes, puis la convertit en millisecondes.
+Juste avant le fork(), j'appelle clock_gettime(CLOCK_MONOTONIC, &t_start). Ensuite le fils s'exécute, le père attend avec wait(&status), et dès que le fils est fini, je fais clock_gettime(CLOCK_MONOTONIC, &t_end).
+J'utilise CLOCK_MONOTONIC plutôt que CLOCK_REALTIME pour ne pas être faussé si l'horloge système change, et j'affiche ms dans le prompt à côté du code de sortie ou du signal.
 <img width="942" height="282" alt="image" src="https://github.com/user-attachments/assets/ad55452d-ad09-4096-ae16-f0e729ca6134" />
 
 La mesure du temps d'exécution est réalisée autour du lancement et de l'attente de la commande à l'aide de clock_gettime(CLOCK_MONOTONIC, ...), puis affichée en millisecondes dans le prompt (par exemple [exit:0|...ms]).
