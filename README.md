@@ -77,3 +77,153 @@ Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est sai
 | `execvp()` | Exécuter une commande avec ses arguments. |
 | `dup2()` | Rediriger les entrées et les sorties. |
 | `pipe()` | Permettre la communication entre deux processus. |
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+#define MAX_CMD_LEN 256
+#define MAX_PROMPT_LEN 128
+#define MS_PER_SEC 1000L
+#define NS_PER_MS 1000000L
+#define EXIT_CMD "exit"
+#define EXIT_CMD_LEN 4
+
+typedef enum {
+    STATUS_NONE,
+    STATUS_EXITED,
+    STATUS_SIGNALED
+} cmd_status_kind_t;
+
+typedef struct {
+    cmd_status_kind_t kind;
+    int code;
+    long elapsed_ms;
+} last_cmd_info_t;
+
+static long compute_elapsed_ms(const struct timespec *start, const struct timespec *end)
+{
+    long sec_diff = (long)(end->tv_sec - start->tv_sec);
+    long nsec_diff = end->tv_nsec - start->tv_nsec;
+    return (sec_diff * MS_PER_SEC) + (nsec_diff / NS_PER_MS);
+}
+
+static void format_prompt(char *prompt, size_t size, const last_cmd_info_t *info)
+{
+    if (info->kind == STATUS_EXITED) {
+        snprintf(prompt, size, "enseash [exit:%d|%ldms] %% ", info->code, info->elapsed_ms);
+    } else if (info->kind == STATUS_SIGNALED) {
+        snprintf(prompt, size, "enseash [sign:%d|%ldms] %% ", info->code, info->elapsed_ms);
+    } else {
+        snprintf(prompt, size, "enseash %% ");
+    }
+}
+
+static void write_str(const char *str)
+{
+    size_t len = strnlen(str, MAX_CMD_LEN);
+    write(STDOUT_FILENO, str, len);
+}
+
+static void execute_simple_command(const char *cmd, last_cmd_info_t *info)
+{
+    struct timespec start_time;
+    struct timespec end_time;
+    int status = 0;
+
+    clock_gettime(CLOCK_MONOTONIC, &start_time);
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        write_str("fork error\n");
+        return;
+    }
+
+    if (pid == 0) {
+        /* Child process: execute simple command without arguments */
+        char *const argv[] = { (char *)cmd, NULL };
+        execvp(cmd, argv);
+        _exit(EXIT_FAILURE);
+    }
+
+    /* Parent process: wait for child completion */
+    if (wait(&status) < 0) {
+        write_str("wait error\n");
+        return;
+    }
+
+    clock_gettime(CLOCK_MONOTONIC, &end_time);
+    info->elapsed_ms = compute_elapsed_ms(&start_time, &end_time);
+
+    if (WIFEXITED(status)) {
+        info->kind = STATUS_EXITED;
+        info->code = WEXITSTATUS(status);
+    } else if (WIFSIGNALED(status)) {
+        info->kind = STATUS_SIGNALED;
+        info->code = WTERMSIG(status);
+    }
+}
+
+int main(void)
+{
+    char buffer[MAX_CMD_LEN];
+    char prompt[MAX_PROMPT_LEN];
+    last_cmd_info_t last_info = { .kind = STATUS_NONE, .code = 0, .elapsed_ms = 0 };
+
+    const char *welcome = "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n";
+    write(STDOUT_FILENO, welcome, strnlen(welcome, MAX_CMD_LEN));
+
+    while (1) {
+        format_prompt(prompt, sizeof(prompt), &last_info);
+        write(STDOUT_FILENO, prompt, strnlen(prompt, sizeof(prompt)));
+
+        ssize_t n = read(STDIN_FILENO, buffer, MAX_CMD_LEN - 1);
+        if (n <= 0) {
+            /* Ctrl+D or read error */
+            const char *bye = "Bye bye...\n";
+            write(STDOUT_FILENO, bye, strnlen(bye, MAX_CMD_LEN));
+            break;
+        }
+
+        buffer[n] = '\0';
+        char *newline = strchr(buffer, '\n');
+        if (newline != NULL) {
+            *newline = '\0';
+        }
+
+        if (strnlen(buffer, MAX_CMD_LEN) == 0) {
+            continue;
+        }
+
+        if (strncmp(buffer, EXIT_CMD, EXIT_CMD_LEN) == 0 && buffer[EXIT_CMD_LEN] == '\0') {
+            const char *bye = "Bye bye...\n";
+            write(STDOUT_FILENO, bye, strnlen(bye, MAX_CMD_LEN));
+            break;
+        }
+
+        execute_simple_command(buffer, &last_info);
+    }
+
+    return EXIT_SUCCESS;
+}
+
