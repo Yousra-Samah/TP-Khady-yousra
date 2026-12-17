@@ -46,6 +46,17 @@ La mesure du temps d'exécution est réalisée autour du lancement et de l'atten
 
 6.Execution commandes avec arguments
 <img width="628" height="102" alt="image" src="https://github.com/user-attachments/assets/eaa4b75b-8a15-41ca-bf5e-35d4fec26171" />
+La commande `hostname -i` affiche l'adresse IP de la machine et la commande `fortune -s` affiche une citation courte.
+
+Le principe de fonctionnement :
+
+La commande est écrite sur le shell et lue par le processus parent.
+
+|-> Si la ligne est vide ou ne contient que des espaces, le shell revient directement au prompt sans créer de processus fils.
+
+|---> Sinon, la ligne est découpée en arguments (`argv` terminé par `NULL`) avec `strtok_r` et un processus fils est créé via `fork()` pour exécuter `execvp(argv[0], argv)`.
+
+|-> Le processus père attend la fin de l'exécution du fils avec `wait(&status)`, mesure le temps d'exécution et met à jour le prompt[cite: 2, 3].
 
 
 
