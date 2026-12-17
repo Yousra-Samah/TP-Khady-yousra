@@ -57,7 +57,10 @@ le principe est de séparer la ligne saisie en plusieurs éléments (argv) afin 
 
 <img width="893" height="307" alt="image" src="https://github.com/user-attachments/assets/439be900-3f70-4caf-b856-7967c81dab2d" />
 
-
+Pour la question 7, je gère les redirections d'entrée < et de sortie > dans le processus fils juste avant execvp.
+Quand je vois >, j'ouvre le fichier suivant en écriture avec open(..., O_WRONLY | O_CREAT | O_TRUNC, 0644), puis je fais dup2(fd, STDOUT_FILENO) pour que la sortie standard pointe vers ce fichier au lieu de l'écran, et je ferme fd.
+Quand je vois <, j'ouvre le fichier en lecture (O_RDONLY) et je fais dup2(fd, STDIN_FILENO) pour que la commande lise dans le fichier.
+Je retire ensuite les symboles et noms de fichiers de argv pour que execvp ne reçoive que la commande et ses vrais arguments, sans toucher aux descripteurs du processus parent. »
 
 
 8. Gestion de la redirection de type pipe avec ‘|’
