@@ -35,6 +35,7 @@ Nous avons programmé la sortie de tel façon à ce que si le mot *exit* est sai
 
 
 4.Affichage du code de retour
+<img width="957" height="277" alt="image" src="https://github.com/user-attachments/assets/d271a294-baf6-4927-a7fc-d25bc1bf4340" />
 
 
 
