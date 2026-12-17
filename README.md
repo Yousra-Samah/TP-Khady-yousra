@@ -64,6 +64,7 @@ Je retire ensuite les symboles et noms de fichiers de argv pour que execvp ne re
 
 
 8. Gestion de la redirection de type pipe avec ‘|’
+<img width="925" height="176" alt="image" src="https://github.com/user-attachments/assets/0eacc578-dbba-4c2f-9069-f7b5f872a22a" />
 
 
 
