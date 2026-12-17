@@ -69,7 +69,8 @@ int main()
 
         // b) Child process creation
         pid = fork();
-
+        
+        //Execute code in child process
         if (pid == 0)
         {
             // Execute the command without arguments
@@ -81,7 +82,7 @@ int main()
             write(2, "Error : command not found.\n", 28);
             _exit(EXIT_FAILURE);
         }
-
+        //execute code in father process
         else if (pid > 0)
         {
             // Wait for state changes in a child process
