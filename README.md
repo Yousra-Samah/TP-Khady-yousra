@@ -48,6 +48,7 @@ La mesure du temps d'exécution est réalisée autour du lancement et de l'atten
 
 
 <img width="628" height="102" alt="image" src="https://github.com/user-attachments/assets/eaa4b75b-8a15-41ca-bf5e-35d4fec26171" />
+
 La commande `hostname -i` affiche l'adresse IP de la machine et la commande `fortune -s` affiche une citation courte.
 
 Le principe de fonctionnement :
