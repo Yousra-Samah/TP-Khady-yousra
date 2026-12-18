@@ -60,8 +60,8 @@ Cette fonctionnalité est testée avec hostname -i et fortune -s.
 <img width="893" height="307" alt="image" src="https://github.com/user-attachments/assets/439be900-3f70-4caf-b856-7967c81dab2d" />
 
 Les redirections permettent de modifier l'entrée ou la sortie standard d'une commande.
-> : redirige le résultat d'une commande vers un fichier.
-< : permet de lire les données depuis un fichier.
+      > : redirige le résultat d'une commande vers un fichier.
+      < : permet de lire les données depuis un fichier.
 
 8. Gestion de la redirection de type pipe avec ‘|’
    
