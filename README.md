@@ -67,9 +67,9 @@ Les redirections permettent de modifier l'entrée ou la sortie standard d'une co
    
 <img width="925" height="176" alt="image" src="https://github.com/user-attachments/assets/0eacc578-dbba-4c2f-9069-f7b5f872a22a" />
 
-Le pipe permet de transmettre directement le résultat d'une commande à une autre commande.
-La fonction pipe() crée un canal de communication entre deux processus fils. La fonction dup2() permet ensuite de relier la sortie du premier processus à l'entrée du second.
-La fermeture des descripteurs inutilisés est nécessaire pour éviter le blocage du programme.
+l'exécution de deux commandes liées entre elles, en utilisant le résultat de la première comme entrée de la seconde.
+Le test réalisé avec la commande ls | wc -l retourne 18 lignes, avec un code de retour égal à 0 et un temps d'exécution d'environ 38,3 ms.
+
 
 
 
